@@ -1,0 +1,200 @@
+﻿{
+    "updatedAt":  "2026-05-24T20:06:50.461Z",
+    "createdAt":  "2026-05-23T23:10:26.363Z",
+    "id":  "kUZv5pMwQInN7qx2",
+    "name":  "Error Alert Handler",
+    "active":  true,
+    "isArchived":  false,
+    "nodes":  [
+                  {
+                      "parameters":  {
+
+                                     },
+                      "id":  "e1",
+                      "name":  "Error Trigger",
+                      "position":  [
+                                       0,
+                                       304
+                                   ],
+                      "type":  "n8n-nodes-base.errorTrigger",
+                      "typeVersion":  1
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const err = $input.first().json;\n\nconst workflowName = String(err.workflow?.name || \u0027Unknown Workflow\u0027);\nconst workflowId   = String(err.workflow?.id   || \u0027\u0027);\nconst nodeName     = String(err.execution?.lastNodeExecuted || \u0027Unknown Node\u0027);\nconst errorMsg     = String(err.execution?.error?.message   || \u0027Unknown error\u0027);\nconst execId       = String(err.execution?.id || \u0027\u0027);\nconst mode         = String(err.execution?.mode || \u0027\u0027);\nconst startedAt    = err.execution?.startedAt ? new Date(err.execution.startedAt).toUTCString().replace(/:\\d{2} GMT/, \u0027 UTC\u0027) : \u0027Unknown time\u0027;\n\nfunction esc(s){return String(s||\u0027\u0027).replace(/\u0026/g,\u0027\u0026amp;\u0027).replace(/\u003c/g,\u0027\u0026lt;\u0027).replace(/\u003e/g,\u0027\u0026gt;\u0027);}\n\nconst execUrl = \u0027https://n8n-q88i.onrender.com/workflow/\u0027 + workflowId + \u0027/executions/\u0027 + execId;\n\nconst text =\n  \u0027ðŸš¨ \u003cb\u003eWORKFLOW ERROR\u003c/b\u003e\\n\u0027 +\n  \u0027â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\\n\\n\u0027 +\n  \u0027ðŸ“‹ \u003cb\u003eWorkflow:\u003c/b\u003e \u0027 + esc(workflowName) + \u0027\\n\u0027 +\n  \u0027ðŸ”´ \u003cb\u003eFailed Node:\u003c/b\u003e \u0027 + esc(nodeName) + \u0027\\n\u0027 +\n  \u0027â° \u003cb\u003eTime:\u003c/b\u003e \u0027 + startedAt + \u0027\\n\u0027 +\n  \u0027ðŸ”„ \u003cb\u003eMode:\u003c/b\u003e \u0027 + esc(mode) + \u0027\\n\\n\u0027 +\n  \u0027âš ï¸ \u003cb\u003eError:\u003c/b\u003e\\n\u0027 +\n  \u0027\u003ccode\u003e\u0027 + esc(errorMsg.slice(0, 300)) + \u0027\u003c/code\u003e\\n\\n\u0027 +\n  \u0027ðŸ”— \u003ca href=\"\u0027 + execUrl + \u0027\"\u003eView Execution\u003c/a\u003e\\n\\n\u0027 +\n  \u0027\u003ci\u003eForward this to your dev to fix ðŸ‘\u003c/i\u003e\u0027;\n\nreturn [{ json: { text } }];"
+                                     },
+                      "id":  "e2",
+                      "name":  "Build Error Message",
+                      "position":  [
+                                       224,
+                                       304
+                                   ],
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2
+                  },
+                  {
+                      "parameters":  {
+                                         "chatId":  "7937997160",
+                                         "text":  "={{ $json.text }}",
+                                         "additionalFields":  {
+                                                                  "disable_web_page_preview":  true,
+                                                                  "parse_mode":  "HTML"
+                                                              }
+                                     },
+                      "id":  "e3",
+                      "name":  "Send Error Alert",
+                      "position":  [
+                                       448,
+                                       304
+                                   ],
+                      "type":  "n8n-nodes-base.telegram",
+                      "typeVersion":  1.2,
+                      "webhookId":  "0560d310-cae1-43ed-b9c8-9ae56680c16d",
+                      "credentials":  {
+                                          "telegramApi":  {
+                                                              "id":  "O8WRZEqb7HzRjw6B",
+                                                              "name":  "PNL_BOT"
+                                                          }
+                                      }
+                  }
+              ],
+    "connections":  {
+                        "Error Trigger":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "index":  0,
+                                                                   "node":  "Build Error Message",
+                                                                   "type":  "main"
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "Build Error Message":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "index":  0,
+                                                                         "node":  "Send Error Alert",
+                                                                         "type":  "main"
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                }
+                    },
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "saveDataErrorExecution":  "all",
+                     "saveDataSuccessExecution":  "all",
+                     "saveManualExecutions":  true,
+                     "saveExecutionProgress":  true,
+                     "binaryMode":  "separate"
+                 },
+    "staticData":  null,
+    "meta":  null,
+    "pinData":  {
+
+                },
+    "versionId":  "b3b8fb6d-b556-409b-9120-839d5c8043ad",
+    "activeVersionId":  "b3b8fb6d-b556-409b-9120-839d5c8043ad",
+    "triggerCount":  0,
+    "shared":  [
+                   {
+                       "updatedAt":  "2026-05-23T23:10:26.363Z",
+                       "createdAt":  "2026-05-23T23:10:26.363Z",
+                       "role":  "workflow:owner",
+                       "workflowId":  "kUZv5pMwQInN7qx2",
+                       "projectId":  "ehqnPwcOoZNA60J8"
+                   }
+               ],
+    "activeVersion":  {
+                          "updatedAt":  "2026-05-23T23:13:38.748Z",
+                          "createdAt":  "2026-05-23T23:13:33.569Z",
+                          "versionId":  "b3b8fb6d-b556-409b-9120-839d5c8043ad",
+                          "workflowId":  "kUZv5pMwQInN7qx2",
+                          "nodes":  [
+                                        {
+                                            "parameters":  {
+
+                                                           },
+                                            "id":  "e1",
+                                            "name":  "Error Trigger",
+                                            "position":  [
+                                                             0,
+                                                             304
+                                                         ],
+                                            "type":  "n8n-nodes-base.errorTrigger",
+                                            "typeVersion":  1
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "jsCode":  "const err = $input.first().json;\n\nconst workflowName = String(err.workflow?.name || \u0027Unknown Workflow\u0027);\nconst workflowId   = String(err.workflow?.id   || \u0027\u0027);\nconst nodeName     = String(err.execution?.lastNodeExecuted || \u0027Unknown Node\u0027);\nconst errorMsg     = String(err.execution?.error?.message   || \u0027Unknown error\u0027);\nconst execId       = String(err.execution?.id || \u0027\u0027);\nconst mode         = String(err.execution?.mode || \u0027\u0027);\nconst startedAt    = err.execution?.startedAt ? new Date(err.execution.startedAt).toUTCString().replace(/:\\d{2} GMT/, \u0027 UTC\u0027) : \u0027Unknown time\u0027;\n\nfunction esc(s){return String(s||\u0027\u0027).replace(/\u0026/g,\u0027\u0026amp;\u0027).replace(/\u003c/g,\u0027\u0026lt;\u0027).replace(/\u003e/g,\u0027\u0026gt;\u0027);}\n\nconst execUrl = \u0027https://n8n-q88i.onrender.com/workflow/\u0027 + workflowId + \u0027/executions/\u0027 + execId;\n\nconst text =\n  \u0027ðŸš¨ \u003cb\u003eWORKFLOW ERROR\u003c/b\u003e\\n\u0027 +\n  \u0027â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\\n\\n\u0027 +\n  \u0027ðŸ“‹ \u003cb\u003eWorkflow:\u003c/b\u003e \u0027 + esc(workflowName) + \u0027\\n\u0027 +\n  \u0027ðŸ”´ \u003cb\u003eFailed Node:\u003c/b\u003e \u0027 + esc(nodeName) + \u0027\\n\u0027 +\n  \u0027â° \u003cb\u003eTime:\u003c/b\u003e \u0027 + startedAt + \u0027\\n\u0027 +\n  \u0027ðŸ”„ \u003cb\u003eMode:\u003c/b\u003e \u0027 + esc(mode) + \u0027\\n\\n\u0027 +\n  \u0027âš ï¸ \u003cb\u003eError:\u003c/b\u003e\\n\u0027 +\n  \u0027\u003ccode\u003e\u0027 + esc(errorMsg.slice(0, 300)) + \u0027\u003c/code\u003e\\n\\n\u0027 +\n  \u0027ðŸ”— \u003ca href=\"\u0027 + execUrl + \u0027\"\u003eView Execution\u003c/a\u003e\\n\\n\u0027 +\n  \u0027\u003ci\u003eForward this to your dev to fix ðŸ‘\u003c/i\u003e\u0027;\n\nreturn [{ json: { text } }];"
+                                                           },
+                                            "id":  "e2",
+                                            "name":  "Build Error Message",
+                                            "position":  [
+                                                             224,
+                                                             304
+                                                         ],
+                                            "type":  "n8n-nodes-base.code",
+                                            "typeVersion":  2
+                                        },
+                                        {
+                                            "parameters":  {
+                                                               "chatId":  "7937997160",
+                                                               "text":  "={{ $json.text }}",
+                                                               "additionalFields":  {
+                                                                                        "disable_web_page_preview":  true,
+                                                                                        "parse_mode":  "HTML"
+                                                                                    }
+                                                           },
+                                            "id":  "e3",
+                                            "name":  "Send Error Alert",
+                                            "position":  [
+                                                             448,
+                                                             304
+                                                         ],
+                                            "type":  "n8n-nodes-base.telegram",
+                                            "typeVersion":  1.2,
+                                            "webhookId":  "0560d310-cae1-43ed-b9c8-9ae56680c16d",
+                                            "credentials":  {
+                                                                "telegramApi":  {
+                                                                                    "id":  "O8WRZEqb7HzRjw6B",
+                                                                                    "name":  "PNL_BOT"
+                                                                                }
+                                                            }
+                                        }
+                                    ],
+                          "connections":  {
+                                              "Error Trigger":  {
+                                                                    "main":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "index":  0,
+                                                                                         "node":  "Build Error Message",
+                                                                                         "type":  "main"
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                                },
+                                              "Build Error Message":  {
+                                                                          "main":  [
+                                                                                       [
+                                                                                           {
+                                                                                               "index":  0,
+                                                                                               "node":  "Send Error Alert",
+                                                                                               "type":  "main"
+                                                                                           }
+                                                                                       ]
+                                                                                   ]
+                                                                      }
+                                          },
+                          "authors":  "Ebuka Anulugwo",
+                          "name":  "Version b3b8fb6d",
+                          "description":  "",
+                          "autosaved":  true
+                      },
+    "tags":  [
+
+             ]
+}
